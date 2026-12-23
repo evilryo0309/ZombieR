@@ -226,11 +226,15 @@ async function untilMouseIsHeld(otherwise) {
     if (Date.now() > deadline) throw new Error(otherwise);
 }
 
+/** The mouse goes to the button, clicks it, and comes back, as a hand would move it. */
 async function clickSoundButton() {
-  const at = { x: width - 30 * fieldScale, y: 30 * fieldScale, button: 'left', clickCount: 1 };
-  await page.send('Input.dispatchMouseEvent', { type: 'mousePressed', ...at });
+  const button = { x: width - 30 * fieldScale, y: 30 * fieldScale };
+  const mouse = (type, at, more = {}) => page.send('Input.dispatchMouseEvent', { type, ...at, ...more });
+  await mouse('mouseMoved', button);
+  await mouse('mousePressed', button, { button: 'left', clickCount: 1 });
   await sleep(80);
-  await page.send('Input.dispatchMouseEvent', { type: 'mouseReleased', ...at });
+  await mouse('mouseReleased', button, { button: 'left', clickCount: 1 });
+  await mouse('mouseMoved', { x: width / 2, y: height / 2 });
 }
 
 /**
@@ -267,6 +271,7 @@ async function checkThePause() {
 
   await pressEscape();
   await until('Esc to pause the night again', (now) => now.paused, 3000);
+  await picture('paused-again');
   await hands.tap();
   await until('a press right after Esc to go on with the night', onwards, 3000);
   await sleep(CHROME_REFUSES_MS);
