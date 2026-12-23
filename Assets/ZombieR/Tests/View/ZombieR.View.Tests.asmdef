@@ -1,0 +1,9 @@
+{
+    "name": "ZombieR.View.Tests",
+    "references": ["Kit.Core", "Kit.Unity", "ZombieR.Rules", "ZombieR.View"],
+    "includePlatforms": ["Editor"],
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"]
+}

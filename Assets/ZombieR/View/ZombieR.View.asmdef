@@ -1,0 +1,5 @@
+{
+    "name": "ZombieR.View",
+    "rootNamespace": "ZombieR",
+    "references": ["Kit.Core", "Kit.Unity", "ZombieR.Rules"]
+}
