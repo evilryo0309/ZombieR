@@ -25,6 +25,8 @@ namespace ZombieR
         private readonly List<Happening> happenings = new List<Happening>();
         private readonly ScoreBoard seconds;
         private float sinceShock = ShakeFor;
+        /// <summary>True until the player lets go of the press that started the night or went on with it.</summary>
+        private bool pressIsHeld;
 
         public readonly Words Words;
         /// <summary>True when the player asked the system for reduced motion.</summary>
@@ -83,15 +85,20 @@ namespace ZombieR
             dt = Math.Min(dt, LongestFrame);
             happenings.Clear();
             Clock += dt;
-            if (press) Paused = false;
+            if (press && Paused)
+            {
+                Paused = false;
+                pressIsHeld = true;
+            }
             if (Paused) return;
             sinceShock += dt;
             effects.Tick(dt);
             Digits.Tick(dt);
             Flow.Tick(dt);
             if (press && Flow.Press()) StartNight();
+            pressIsHeld &= controls.Fire;
 
-            PlayNight(hitStop.Pass(dt), Flow.Step == FlowStep.Title ? Sway(dt) : controls);
+            PlayNight(hitStop.Pass(dt), Flow.Step == FlowStep.Title ? Sway(dt) : pressIsHeld ? controls.WithoutFire : controls);
 
             foreach (var happening in happenings) Answer(happening);
             if (Flow.Step != FlowStep.Title) Digits.Show(Night.Score);
@@ -122,6 +129,7 @@ namespace ZombieR
         {
             Night = new Night(Yard.Clock, dice, Hours.Wave);
             seconds.ReturnTo(0);
+            pressIsHeld = true;
             happenings.Add(new Happening(What.HourStruck));
         }
 
