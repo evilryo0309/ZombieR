@@ -40,6 +40,8 @@ namespace ZombieR
                 else DrawEnd(frame);
             }
             DrawIris(frame);
+            // Over the iris, which stands still with the night.
+            if (stage.Paused) Headline(frame, stage.Words.Paused, frame.MiddleX, frame.HeadlineY, 27f, DialInk.Now);
             DrawMuteButton(frame);
         }
 
@@ -63,6 +65,7 @@ namespace ZombieR
             public Words Words => Stage.Words;
             public float MiddleX => (View.Left + View.Right) / 2f;
             public float MiddleY => (View.Top + View.Bottom) / 2f;
+            public float HeadlineY => View.Top + (View.Bottom - View.Top) * 0.27f;
             public bool Tall => View.Bottom - View.Top > View.Right - View.Left;
 
             /// <summary>Where a place in the yard is on the screen. False when it is behind the player.</summary>
@@ -187,13 +190,9 @@ namespace ZombieR
         private void DrawPlay(in Frame frame, (float X, float Y, float ThumbX, float ThumbY)? stick)
         {
             DrawSight(frame);
-            if (stick is { } thumb && !frame.Stage.Paused) DrawStick(frame, thumb);
-            var y = frame.View.Top + (frame.View.Bottom - frame.View.Top) * 0.27f;
-            if (frame.Stage.Paused)
-            {
-                Headline(frame, frame.Words.Paused, frame.MiddleX, y, 27f, DialInk.Now);
-                return;
-            }
+            if (frame.Stage.Paused) return;
+            if (stick is { } thumb) DrawStick(frame, thumb);
+            var y = frame.HeadlineY;
             foreach (var effect in frame.Stage.Effects)
             {
                 if (effect.What.What == What.HourStruck && effect.Age < 2.2f)
