@@ -12,7 +12,9 @@ namespace ZombieR
     public sealed class Hud
     {
         private const float Turn = Dial.Turn, Up = Dial.Up;
-        private const float DialRadius = 168f, DialShows = 86f, Sight = 25f;
+        private const float DialRadius = 168f, DialShows = 86f;
+        /// <summary>The size of the ring round the sight, and of the pause words.</summary>
+        public const float Sight = 25f, PausedSize = 27f;
 
         [Tooltip("Anybody, 118% wide: the score and English titles.")]
         [SerializeField] private Font wide;
@@ -24,6 +26,9 @@ namespace ZombieR
         /// <summary>The part of the drawing that every screen shows, whatever its shape.</summary>
         public static View Fit(float pixelWidth, float pixelHeight) =>
             pixelWidth < pixelHeight ? View.Fit(pixelWidth, pixelHeight, 390f, 660f) : View.Fit(pixelWidth, pixelHeight, 900f, 540f);
+
+        /// <summary>The line the pause words stand on.</summary>
+        public static float PausedY(View view) => view.Top + (view.Bottom - view.Top) * 0.27f;
 
         /// <param name="stick">Where the left thumb landed and where it is, in pixels, or null.</param>
         public void Draw(Painter painter, Stage stage, Camera camera, (float X, float Y, float ThumbX, float ThumbY)? stick)
@@ -41,7 +46,7 @@ namespace ZombieR
             }
             DrawIris(frame);
             // Over the iris, which stands still with the night.
-            if (stage.Paused) Headline(frame, stage.Words.Paused, frame.MiddleX, frame.HeadlineY, 27f, DialInk.Now);
+            if (stage.Paused) Headline(frame, stage.Words.Paused, frame.MiddleX, PausedY(frame.View), PausedSize, DialInk.Now);
             DrawMuteButton(frame);
         }
 
