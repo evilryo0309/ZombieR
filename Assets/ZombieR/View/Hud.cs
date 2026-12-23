@@ -12,7 +12,9 @@ namespace ZombieR
     public sealed class Hud
     {
         private const float Turn = Dial.Turn, Up = Dial.Up;
-        private const float DialRadius = 168f, DialShows = 86f, Sight = 25f;
+        private const float DialRadius = 168f, DialShows = 86f;
+        /// <summary>The size of the ring round the sight, and of the pause words.</summary>
+        public const float Sight = 25f, PausedSize = 27f;
 
         [Tooltip("Anybody, 118% wide: the score and English titles.")]
         [SerializeField] private Font wide;
@@ -24,6 +26,9 @@ namespace ZombieR
         /// <summary>The part of the drawing that every screen shows, whatever its shape.</summary>
         public static View Fit(float pixelWidth, float pixelHeight) =>
             pixelWidth < pixelHeight ? View.Fit(pixelWidth, pixelHeight, 390f, 660f) : View.Fit(pixelWidth, pixelHeight, 900f, 540f);
+
+        /// <summary>The line the pause words stand on, under the clock tower and over the sight.</summary>
+        public static float PausedY(View view) => (view.Top + view.Bottom) / 2f - Sight - 13f;
 
         /// <param name="stick">Where the left thumb landed and where it is, in pixels, or null.</param>
         public void Draw(Painter painter, Stage stage, Camera camera, (float X, float Y, float ThumbX, float ThumbY)? stick)
@@ -41,7 +46,7 @@ namespace ZombieR
             }
             DrawIris(frame);
             // Over the iris, which stands still with the night.
-            if (stage.Paused) Headline(frame, stage.Words.Paused, frame.MiddleX, frame.HeadlineY, 27f, DialInk.Now);
+            if (stage.Paused) Headline(frame, stage.Words.Paused, frame.MiddleX, PausedY(frame.View), PausedSize, DialInk.Now);
             DrawMuteButton(frame);
         }
 
@@ -233,16 +238,16 @@ namespace ZombieR
         private void DrawTitle(in Frame frame)
         {
             var (words, view, x) = (frame.Words, frame.View, frame.MiddleX);
-            var y = view.Bottom - (frame.Tall ? 262f : 196f);
+            var y = view.Bottom - (frame.Tall ? 286f : 220f);
             Shade(frame, y - (frame.Tall ? 74f : 58f), 0.88f);
             var size = frame.Tall ? 62f : 92f;
             float whole = frame.Painter.Measure(wide, Words.Name, size), name = whole - frame.Painter.Measure(wide, "R", size), left = x - whole / 2f;
             frame.Painter.Text(wide, Words.Name.Substring(0, Words.Name.Length - 1), left, y, size, DialInk.Light, 0f);
             frame.Painter.Text(wide, "R", left + name, y, size, DialInk.Now, 0f);
-            Body(frame, words.Subtitle, x, y + 34f, 16f, DialInk.Then);
-            Headline(frame, words.Start, x, y + (frame.Tall ? 98f : 88f), 29f, DialInk.Now);
-            Lines(frame, frame.Stage.HowTo, y + (frame.Tall ? 134f : 120f), 15.5f, DialInk.Light.Fade(0.85f));
-            if (frame.Stage.Longest > 0) Body(frame, string.Format(words.Longest, Words.Time(frame.Stage.Longest)), x, y + (frame.Tall ? 200f : 174f), 15.5f, DialInk.Now);
+            Lines(frame, words.Subtitle, y + 34f, 16f, DialInk.Then);
+            Headline(frame, words.Start, x, y + (frame.Tall ? 122f : 112f), 29f, DialInk.Now);
+            Lines(frame, frame.Stage.HowTo, y + (frame.Tall ? 158f : 144f), 15.5f, DialInk.Light.Fade(0.85f));
+            if (frame.Stage.Longest > 0) Body(frame, string.Format(words.Longest, Words.Time(frame.Stage.Longest)), x, y + (frame.Tall ? 224f : 198f), 15.5f, DialInk.Now);
         }
 
         private void DrawEnd(in Frame frame)

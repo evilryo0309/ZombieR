@@ -8,7 +8,7 @@ namespace ZombieR
     /// <summary>A whole visit: the title, one night after another, the record, and what recent hits still show.</summary>
     public sealed class Stage
     {
-        /// <summary>The year of the first version. The first night opens with it on the dial, and it rolls to zero.</summary>
+        /// <summary>About the year of the first version. The first night opens with it on the dial, and it rolls to zero.</summary>
         public const int FirstYear = 2014;
 
         private const float LongestFrame = 0.1f, LongestStep = 1f / 59f;
@@ -25,6 +25,8 @@ namespace ZombieR
         private readonly List<Happening> happenings = new List<Happening>();
         private readonly ScoreBoard seconds;
         private float sinceShock = ShakeFor;
+        /// <summary>True until the player lets go of the press that started the night or went on with it.</summary>
+        private bool pressIsHeld;
 
         public readonly Words Words;
         /// <summary>True when the player asked the system for reduced motion.</summary>
@@ -83,15 +85,20 @@ namespace ZombieR
             dt = Math.Min(dt, LongestFrame);
             happenings.Clear();
             Clock += dt;
-            if (press) Paused = false;
+            if (press && Paused)
+            {
+                Paused = false;
+                pressIsHeld = true;
+            }
             if (Paused) return;
             sinceShock += dt;
             effects.Tick(dt);
             Digits.Tick(dt);
             Flow.Tick(dt);
             if (press && Flow.Press()) StartNight();
+            pressIsHeld &= controls.Fire;
 
-            PlayNight(hitStop.Pass(dt), Flow.Step == FlowStep.Title ? Sway(dt) : controls);
+            PlayNight(hitStop.Pass(dt), Flow.Step == FlowStep.Title ? Sway(dt) : pressIsHeld ? controls.WithoutFire : controls);
 
             foreach (var happening in happenings) Answer(happening);
             if (Flow.Step != FlowStep.Title) Digits.Show(Night.Score);
@@ -122,6 +129,7 @@ namespace ZombieR
         {
             Night = new Night(Yard.Clock, dice, Hours.Wave);
             seconds.ReturnTo(0);
+            pressIsHeld = true;
             happenings.Add(new Happening(What.HourStruck));
         }
 

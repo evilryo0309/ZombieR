@@ -79,8 +79,6 @@ namespace ZombieR
                 if (pressIsUsed) ToggleSound();
             }
             press = pointer.Began && !pressIsUsed || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return);
-            // The press that starts a night does not also fire.
-            if (press && pointer.Began && (stage.Flow.Step != FlowStep.Playing || stage.Paused)) pressIsUsed = true;
             return stage.Touch ? ReadThumbs() : ReadKeys(pointer.Held && !pressIsUsed);
         }
 

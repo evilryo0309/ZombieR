@@ -24,5 +24,8 @@ namespace ZombieR
 
         /// <summary>The same without the look round, for the rest of a frame that has already turned.</summary>
         public Controls Onwards => new Controls(Forward, Strafe, 0f, 0f, Fire, Reload, Auto);
+
+        /// <summary>The same with the trigger let go.</summary>
+        public Controls WithoutFire => new Controls(Forward, Strafe, Turn, Tilt, false, Reload, Auto);
     }
 }

@@ -1,8 +1,8 @@
 # ZombieR
 
-> A 3D zombie survival game from 2014. The files are lost, so this is a remake from 2026, for the love of it.
+> A 3D zombie survival game from around 2014. The files are lost, so this is a remake from 2026, for the love of it.
 
-我從小喜歡恐怖生存遊戲，所以 2014 年自己做了一個：一個恐怖的 3D 場景，一把槍，殭屍追過來，不斷湧現，看能活多久。
+我從小喜歡恐怖生存遊戲，所以在 2014 年左右自己做了一個：一個恐怖的 3D 場景，一把槍，殭屍追過來，不斷湧現，看能活多久。
 
 原本的檔案已經找不到了。因為還是喜歡，2026 年憑記憶重做了一次，沒有用到任何舊檔案。
 
@@ -63,7 +63,7 @@ node tools/play.mjs ../web --with mouse       # 換成滑鼠
 
 ## In English
 
-I grew up loving survival horror games, so in 2014 I made one of my own: a single 3D horror scene, a gun, and zombies that kept coming after you. The aim was to see how long you could last.
+I grew up loving survival horror games, so around 2014 I made one of my own: a single 3D horror scene, a gun, and zombies that kept coming after you. The aim was to see how long you could last.
 
 The files are lost. This is a remake from memory, made in 2026, and nothing in it comes from the old game. The one scene, the gun, the endless zombies and the question of how long you last are as they were. The clock that calls each wave, the three kinds of zombie, the lamps, the scoring, the art, the sound and the browser version are new.
 

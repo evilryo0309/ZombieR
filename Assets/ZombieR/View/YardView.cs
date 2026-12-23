@@ -23,6 +23,9 @@ namespace ZombieR
         private System.Numerics.Vector2 lastAt;
         private float walked;
 
+        /// <summary>How high the view is, in degrees. A phone held upright sees more.</summary>
+        public static float FieldOfView(float aspect) => aspect < 1f ? Tall : Wide;
+
         public YardView(Camera camera, Shader torch)
         {
             this.camera = camera;
@@ -76,7 +79,7 @@ namespace ZombieR
             var shake = new Vector3(Mathf.Sin(stage.Clock * 95f), Mathf.Cos(stage.Clock * 71f), 0f) * (stage.Shake * 1.1f);
             var pitch = Mathf.Lerp(-player.Pitch * Mathf.Rad2Deg, -24f, fall);
 
-            camera.fieldOfView = camera.aspect < 1f ? Tall : Wide;
+            camera.fieldOfView = FieldOfView(camera.aspect);
             camera.transform.SetPositionAndRotation(
                 On(player.At) + Vector3.up * Mathf.Lerp(Player.EyeHeight + bob, 0.32f, fall),
                 Quaternion.Euler(pitch, player.Yaw * Mathf.Rad2Deg, stage.Calm ? 0f : fall * 17f) * Quaternion.Euler(shake));
