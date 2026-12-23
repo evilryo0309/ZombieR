@@ -1,0 +1,6 @@
+{
+    "name": "ZombieR.Rules",
+    "rootNamespace": "ZombieR",
+    "references": ["Kit.Core"],
+    "noEngineReferences": true
+}
