@@ -12,7 +12,7 @@
 
 - 手機：左手拖曳走路，右手拖曳轉頭，準星對到殭屍就會自己開槍。
 - 電腦：WASD 走路，滑鼠瞄準，左鍵開槍，R 換彈匣。沒有滑鼠時，← → 轉頭，↑ ↓ 走路，空白鍵開槍。
-- M 靜音。Esc 放開滑鼠並暫停。
+- M 靜音。Esc 暫停並放開滑鼠，再按一下就繼續。
 - 鐘塔每 25 秒敲一次，每敲一次就來更多、走得更快。兩點開始有跑的，四點開始有大隻的。夜晚沒有盡頭。
 - 被打中四次就結束。提燈的光就是體力，越少越暗、越窄。
 - 打頭算兩槍。彈匣八發，打完會自己換。
@@ -67,7 +67,7 @@ I grew up loving survival horror games, so in 2014 I made one of my own: a singl
 
 The files are lost. This is a remake from memory, made in 2026, and nothing in it comes from the old game. The one scene, the gun, the endless zombies and the question of how long you last are as they were. The clock that calls each wave, the three kinds of zombie, the lamps, the scoring, the art, the sound and the browser version are new.
 
-On a phone, the left thumb walks, the right thumb looks round, and the gun fires when the sight is on a zombie. On a computer, use WASD and the mouse, and R to reload. Without a mouse, use the arrow keys and space. The clock strikes every 25 seconds, and each hour sends more of them. Four hits end the night. An empty yard lights a lamp: take it to heal one hit, and the clock hurries to the next hour. Add `?lang=en` to the address to play in English.
+On a phone, the left thumb walks, the right thumb looks round, and the gun fires when the sight is on a zombie. On a computer, use WASD and the mouse, and R to reload. Without a mouse, use the arrow keys and space. Esc pauses the night and gives the mouse back, and the next press goes on. The clock strikes every 25 seconds, and each hour sends more of them. Four hits end the night. An empty yard lights a lamp: take it to heal one hit, and the clock hurries to the next hour. Add `?lang=en` to the address to play in English.
 
 The rules live in assemblies that cannot reference Unity. The tests cover how hard the night is, too: automatic players of three kinds play five nights each, the careful one has to last much longer than the beginner, and nobody may live forever.
 
