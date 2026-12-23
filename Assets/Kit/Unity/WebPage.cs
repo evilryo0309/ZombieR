@@ -15,6 +15,7 @@ namespace Kit
         [DllImport("__Internal")] private static extern int KitReducedMotion();
         [DllImport("__Internal")] private static extern int KitFingerFirst();
         [DllImport("__Internal")] private static extern int KitHoldsMouse();
+        [DllImport("__Internal")] private static extern void KitLetMouseBeRefused();
         [DllImport("__Internal")] private static extern void KitShareState(string json);
         [DllImport("__Internal")] private static extern void KitSleepWhenHidden();
 
@@ -29,6 +30,12 @@ namespace Kit
         /// </summary>
         public static bool HoldsMouse => KitHoldsMouse() != 0;
 
+        /// <summary>
+        /// A browser may refuse to hold the mouse, as Chrome does for a moment after Esc. After this call a refusal is
+        /// no error on the page. The game goes on without the mouse, and Unity asks again at the next click.
+        /// </summary>
+        public static void LetMouseBeRefused() => KitLetMouseBeRefused();
+
         /// <summary>Sets window.gameState, for a script that plays the game.</summary>
         public static void ShareState(string json) => KitShareState(json);
 
@@ -37,6 +44,7 @@ namespace Kit
         public static bool ReducedMotion => false;
         public static bool FingerFirst => false;
         public static bool HoldsMouse => Cursor.lockState == CursorLockMode.Locked;
+        public static void LetMouseBeRefused() { }
         public static void ShareState(string json) { }
         public static void SleepWhenHidden() { }
 #endif

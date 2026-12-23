@@ -44,6 +44,7 @@ namespace ZombieR
             speaker.Prepare(Sounds.Night, loop: true);
             probed = WebPage.Query("probe") != null;
             WebPage.SleepWhenHidden();
+            WebPage.LetMouseBeRefused();
         }
 
         private void OnDestroy()

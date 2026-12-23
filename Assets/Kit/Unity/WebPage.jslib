@@ -9,6 +9,17 @@ mergeInto(LibraryManager.library, {
   KitHoldsMouse: function () {
     return document.pointerLockElement ? 1 : 0
   },
+  // Unity drops the promise that the browser gives for the mouse, and its loader shows every dropped refusal as an
+  // error box.
+  KitLetMouseBeRefused: function () {
+    var canvas = Module.canvas
+    var ask = canvas.requestPointerLock
+    canvas.requestPointerLock = function () {
+      var asked = ask.apply(canvas, arguments)
+      if (asked && asked.catch) asked.catch(function () {})
+      return asked
+    }
+  },
   KitShareState: function (json) {
     window.gameState = UTF8ToString(json)
   },
