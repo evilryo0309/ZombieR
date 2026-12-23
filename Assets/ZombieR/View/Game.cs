@@ -74,7 +74,7 @@ namespace ZombieR
             {
                 stage.Touch = pointer.Touch;
                 View.ToField(pointer.At.x, pointer.At.y, out var x, out var y);
-                pressIsUsed = MuteButton.Holds(View, x, y) && Cursor.lockState != CursorLockMode.Locked;
+                pressIsUsed = MuteButton.Holds(View, x, y) && !WebPage.HoldsMouse;
                 if (pressIsUsed) ToggleSound();
             }
             press = pointer.Began && !pressIsUsed || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return);
@@ -117,9 +117,10 @@ namespace ZombieR
             heldMouse = holds;
         }
 
+        // Unity asks for the mouse again at every click for as long as the state is Locked, so a night that waits lets go.
         private void HoldMouse(bool press)
         {
-            if (stage.Flow.Step != FlowStep.Playing) Cursor.lockState = CursorLockMode.None;
+            if (stage.Flow.Step != FlowStep.Playing || stage.Paused) Cursor.lockState = CursorLockMode.None;
             else if (press && Input.GetMouseButtonDown(0) && !stage.Touch) Cursor.lockState = CursorLockMode.Locked;
         }
 
