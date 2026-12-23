@@ -27,8 +27,8 @@ namespace ZombieR
         public static View Fit(float pixelWidth, float pixelHeight) =>
             pixelWidth < pixelHeight ? View.Fit(pixelWidth, pixelHeight, 390f, 660f) : View.Fit(pixelWidth, pixelHeight, 900f, 540f);
 
-        /// <summary>The line the pause words stand on.</summary>
-        public static float PausedY(View view) => view.Top + (view.Bottom - view.Top) * 0.27f;
+        /// <summary>The line the pause words stand on, under the clock tower and over the sight.</summary>
+        public static float PausedY(View view) => (view.Top + view.Bottom) / 2f - Sight - 13f;
 
         /// <param name="stick">Where the left thumb landed and where it is, in pixels, or null.</param>
         public void Draw(Painter painter, Stage stage, Camera camera, (float X, float Y, float ThumbX, float ThumbY)? stick)
