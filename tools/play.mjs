@@ -333,7 +333,7 @@ try {
 
   await hands.tap();
   const again = await until('another night', (now) => now.step === 'Playing', 3000);
-  if (again.score !== 0 || again.survived > 1) throw new Error(`The new night did not start clean: ${JSON.stringify(again)}`);
+  if (again.score !== 0 || again.rounds !== 8 || again.survived > 1) throw new Error(`The new night did not start clean: ${JSON.stringify(again)}`);
   say('a press started another night');
   if (!byTouch) await checkThePause();
   if (page.errors.length) throw new Error(`${page.errors.length} console errors`);
