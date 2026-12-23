@@ -26,4 +26,16 @@ public class ProbeTests
             Thread.CurrentThread.CurrentCulture = before;
         }
     }
+
+    [Test]
+    public void ItSaysWhenTheNightWaits()
+    {
+        var stage = new Stage(Words.En, seed: 1, best: 0, calm: false);
+        stage.Advance(1f / 60f, default, press: true);
+        Assert.That(Probe.Describe(stage), Does.Contain("\"paused\":false"));
+
+        stage.Pause();
+
+        Assert.That(Probe.Describe(stage), Does.Contain("\"paused\":true"));
+    }
 }

@@ -17,7 +17,7 @@ namespace ZombieR
             return FormattableString.Invariant($"{{\"step\":\"{stage.Flow.Step}\",\"howTo\":\"{howTo}\",\"hour\":{night.Hour},\"survived\":{night.Survived:0.0},") +
                    $"\"score\":{night.Score},\"kills\":{night.Kills},\"health\":{player.Health},\"rounds\":{night.Gun.Rounds}," +
                    FormattableString.Invariant($"\"x\":{player.At.X:0.00},\"y\":{player.At.Y:0.00},\"yaw\":{player.Yaw:0.00},\"pitch\":{player.Pitch:0.00},") +
-                   $"\"lamp\":{lamp},\"zombies\":[{string.Join(",", zombies)}]}}";
+                   $"\"paused\":{(stage.Paused ? "true" : "false")},\"lamp\":{lamp},\"zombies\":[{string.Join(",", zombies)}]}}";
         }
 
         private static string Numbers(params float[] values) =>

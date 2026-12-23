@@ -24,8 +24,7 @@ namespace ZombieR
         private YardView yard;
         private Speaker speaker;
         private Camera eye;
-        private bool pressIsUsed, probed;
-        private float heldFor;
+        private bool pressIsUsed, probed, heldMouse;
 
         private static View View => Hud.Fit(Screen.width, Screen.height);
 
@@ -56,7 +55,7 @@ namespace ZombieR
         private void Update()
         {
             var controls = ReadControls(out var press);
-            FollowMouseLock();
+            PauseWhenAsked();
             stage.Advance(Time.unscaledDeltaTime, controls, press);
             if (press) speaker.PlayMusic(Sounds.Night, NightVolume);
             HoldMouse(press);
@@ -109,13 +108,13 @@ namespace ZombieR
                 Input.GetKeyDown(KeyCode.R));
         }
 
-        // Escape gives the mouse back to the player, and the night waits. A page can refuse to hold the mouse at all, and
-        // that must not stop the night.
-        private void FollowMouseLock()
+        // Esc pauses. While the page holds the mouse, the browser keeps that key to itself and only gives the mouse back,
+        // so a mouse that is lost pauses too. A page that refuses to hold the mouse has none to lose, and the night goes on.
+        private void PauseWhenAsked()
         {
-            var locked = Cursor.lockState == CursorLockMode.Locked;
-            if (!locked && heldFor > 0.5f) stage.Pause();
-            heldFor = locked ? heldFor + Time.unscaledDeltaTime : 0f;
+            var holds = WebPage.HoldsMouse;
+            if (Input.GetKeyDown(KeyCode.Escape) || heldMouse && !holds) stage.Pause();
+            heldMouse = holds;
         }
 
         private void HoldMouse(bool press)

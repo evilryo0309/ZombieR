@@ -14,6 +14,7 @@ namespace Kit
 #if UNITY_WEBGL && !UNITY_EDITOR
         [DllImport("__Internal")] private static extern int KitReducedMotion();
         [DllImport("__Internal")] private static extern int KitFingerFirst();
+        [DllImport("__Internal")] private static extern int KitHoldsMouse();
         [DllImport("__Internal")] private static extern void KitShareState(string json);
         [DllImport("__Internal")] private static extern void KitSleepWhenHidden();
 
@@ -22,6 +23,12 @@ namespace Kit
         /// <summary>True on a phone or a tablet. False on a computer, also on one whose screen takes touches.</summary>
         public static bool FingerFirst => KitFingerFirst() != 0;
 
+        /// <summary>
+        /// True while the page holds the mouse. Cursor.lockState only says that the game asked for it: it stays Locked
+        /// when Esc has given the mouse back, and when the page refused.
+        /// </summary>
+        public static bool HoldsMouse => KitHoldsMouse() != 0;
+
         /// <summary>Sets window.gameState, for a script that plays the game.</summary>
         public static void ShareState(string json) => KitShareState(json);
 
@@ -29,6 +36,7 @@ namespace Kit
 #else
         public static bool ReducedMotion => false;
         public static bool FingerFirst => false;
+        public static bool HoldsMouse => Cursor.lockState == CursorLockMode.Locked;
         public static void ShareState(string json) { }
         public static void SleepWhenHidden() { }
 #endif

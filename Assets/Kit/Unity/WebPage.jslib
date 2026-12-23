@@ -6,6 +6,9 @@ mergeInto(LibraryManager.library, {
   KitFingerFirst: function () {
     return window.matchMedia('(pointer: coarse)').matches ? 1 : 0
   },
+  KitHoldsMouse: function () {
+    return document.pointerLockElement ? 1 : 0
+  },
   KitShareState: function (json) {
     window.gameState = UTF8ToString(json)
   },
