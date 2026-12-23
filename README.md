@@ -2,7 +2,7 @@
 
 > A 3D zombie survival game from around 2014. The files are lost, so this is a remake from 2026, for the love of it.
 
-**[在瀏覽器裡玩](https://evilryo0309.github.io/demos/zombier/)** · [Play in English](https://evilryo0309.github.io/demos/zombier/?lang=en) · [自己跑 Run it yourself](#自己跑)
+**[在瀏覽器裡玩](https://evilryo0309.github.io/demos/zombier/)** · [Play in English](https://evilryo0309.github.io/demos/zombier/?lang=en) · [作品頁 Work page](https://evilryo0309.github.io/work/zombier/) · [自己跑 Run it yourself](#自己跑)
 
 我從小喜歡恐怖生存遊戲，所以在 2014 年左右自己做了一個：一個恐怖的 3D 場景，一把槍，殭屍追過來，不斷湧現，看能活多久。
 
@@ -65,7 +65,7 @@ node tools/play.mjs ../web --with mouse       # 換成滑鼠
 
 ## In English
 
-**[Play in the browser](https://evilryo0309.github.io/demos/zombier/?lang=en)**
+**[Play in the browser](https://evilryo0309.github.io/demos/zombier/?lang=en)**. The [work page](https://evilryo0309.github.io/work/zombier/) is on my site.
 
 I grew up loving survival horror games, so around 2014 I made one of my own: a single 3D horror scene, a gun, and zombies that kept coming after you. The aim was to see how long you could last.
 
