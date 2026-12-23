@@ -233,16 +233,16 @@ namespace ZombieR
         private void DrawTitle(in Frame frame)
         {
             var (words, view, x) = (frame.Words, frame.View, frame.MiddleX);
-            var y = view.Bottom - (frame.Tall ? 262f : 196f);
+            var y = view.Bottom - (frame.Tall ? 286f : 220f);
             Shade(frame, y - (frame.Tall ? 74f : 58f), 0.88f);
             var size = frame.Tall ? 62f : 92f;
             float whole = frame.Painter.Measure(wide, Words.Name, size), name = whole - frame.Painter.Measure(wide, "R", size), left = x - whole / 2f;
             frame.Painter.Text(wide, Words.Name.Substring(0, Words.Name.Length - 1), left, y, size, DialInk.Light, 0f);
             frame.Painter.Text(wide, "R", left + name, y, size, DialInk.Now, 0f);
-            Body(frame, words.Subtitle, x, y + 34f, 16f, DialInk.Then);
-            Headline(frame, words.Start, x, y + (frame.Tall ? 98f : 88f), 29f, DialInk.Now);
-            Lines(frame, frame.Stage.HowTo, y + (frame.Tall ? 134f : 120f), 15.5f, DialInk.Light.Fade(0.85f));
-            if (frame.Stage.Longest > 0) Body(frame, string.Format(words.Longest, Words.Time(frame.Stage.Longest)), x, y + (frame.Tall ? 200f : 174f), 15.5f, DialInk.Now);
+            Lines(frame, words.Subtitle, y + 34f, 16f, DialInk.Then);
+            Headline(frame, words.Start, x, y + (frame.Tall ? 122f : 112f), 29f, DialInk.Now);
+            Lines(frame, frame.Stage.HowTo, y + (frame.Tall ? 158f : 144f), 15.5f, DialInk.Light.Fade(0.85f));
+            if (frame.Stage.Longest > 0) Body(frame, string.Format(words.Longest, Words.Time(frame.Stage.Longest)), x, y + (frame.Tall ? 224f : 198f), 15.5f, DialInk.Now);
         }
 
         private void DrawEnd(in Frame frame)

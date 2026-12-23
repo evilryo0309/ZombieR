@@ -24,7 +24,7 @@ namespace ZombieR
         public static readonly Words Zh = new Words
         {
             Chinese = true,
-            Subtitle = "2014 年的作品，檔案遺失，2026 年重做",
+            Subtitle = "2014 年左右的作品，檔案遺失\n2026 年因為喜歡，憑記憶重做",
             Start = "按一下，開始守夜",
             HowToTouch = "左手拖曳走路，右手拖曳轉頭\n準星對到就會自己開槍",
             HowToKeys = "WASD 走路，滑鼠瞄準，左鍵開槍，R 換彈匣\n沒有滑鼠：← → 轉頭，↑ ↓ 走路，空白鍵開槍",
@@ -44,7 +44,7 @@ namespace ZombieR
 
         public static readonly Words En = new Words
         {
-            Subtitle = "Made in 2014, files lost, remade in 2026",
+            Subtitle = "Made around 2014, files lost\nRemade in 2026, for the love of it",
             Start = "Press to start the watch",
             HowToTouch = "Left thumb walks, right thumb looks\nThe gun fires when the sight is on one",
             HowToKeys = "WASD to walk, mouse to aim and fire, R to reload\nNo mouse: ← → to look, ↑ ↓ to walk, space to fire",

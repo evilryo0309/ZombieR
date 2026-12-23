@@ -8,7 +8,7 @@ namespace ZombieR
     /// <summary>A whole visit: the title, one night after another, the record, and what recent hits still show.</summary>
     public sealed class Stage
     {
-        /// <summary>The year of the first version. The first night opens with it on the dial, and it rolls to zero.</summary>
+        /// <summary>About the year of the first version. The first night opens with it on the dial, and it rolls to zero.</summary>
         public const int FirstYear = 2014;
 
         private const float LongestFrame = 0.1f, LongestStep = 1f / 59f;

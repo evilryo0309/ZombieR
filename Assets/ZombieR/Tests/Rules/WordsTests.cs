@@ -21,6 +21,13 @@ public class WordsTests
     }
 
     [Test]
+    public void TheTitleTellsWhereTheGameComesFromAndIsNotSureOfTheYear()
+    {
+        foreach (var part in new[] { "2014 年左右", "檔案遺失", "2026 年", "因為喜歡" }) Assert.That(Words.Zh.Subtitle, Does.Contain(part));
+        foreach (var part in new[] { "around 2014", "files lost", "2026", "for the love of it" }) Assert.That(Words.En.Subtitle, Does.Contain(part));
+    }
+
+    [Test]
     public void BothLanguagesSayEverything()
     {
         foreach (var field in typeof(Words).GetFields().Where(f => f.FieldType == typeof(string) && !f.IsStatic))
