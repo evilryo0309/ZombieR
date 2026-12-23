@@ -87,6 +87,21 @@ public class StageTests
     }
 
     [Test]
+    public void ThePressThatStartsANightDoesNotFire()
+    {
+        var held = new Controls(fire: true);
+        var stage = Open();
+
+        stage.Advance(Frame, held, press: true);
+        Run(stage, 0.5f, held);
+        Assert.That(stage.Night.Gun.Rounds, Is.EqualTo(8), "The night opened with a shot");
+
+        Run(stage, Frame);
+        Run(stage, Frame, held);
+        Assert.That(stage.Night.Gun.Rounds, Is.EqualTo(7), "The next press did not fire");
+    }
+
+    [Test]
     public void TheEndKeepsTheLongestTimeInWholeSeconds()
     {
         var stage = Lost(best: 5);
@@ -193,6 +208,20 @@ public class StageTests
         Run(stage, 1f);
         Assert.That(stage.Paused, Is.False);
         Assert.That(stage.Night.Survived, Is.EqualTo(survived + 1f).Within(0.05f));
+    }
+
+    [Test]
+    public void ThePressThatGoesOnWithAPausedNightDoesNotFire()
+    {
+        var held = new Controls(fire: true);
+        var stage = Playing();
+        stage.Pause();
+
+        stage.Advance(Frame, held, press: true);
+        Run(stage, 0.5f, held);
+
+        Assert.That(stage.Paused, Is.False);
+        Assert.That(stage.Night.Gun.Rounds, Is.EqualTo(8));
     }
 
     [Test]
