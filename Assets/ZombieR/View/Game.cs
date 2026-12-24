@@ -67,7 +67,8 @@ namespace ZombieR
             stage.PauseDown = pauseControls.Down;
             stage.Advance(Time.unscaledDeltaTime, controls, press, choice);
             speaker.Paused = Pause.IsOn;
-            if (press) speaker.PlayMusic(Sounds.Night, NightVolume);
+            // Paused music counts as not playing, so a click on the pause screen would start it from its beginning.
+            if (press && !Pause.IsOn) speaker.PlayMusic(Sounds.Night, NightVolume);
             HoldMouse(press, choice);
             PlaySounds();
             yard.Draw(stage, Pause.IsOn ? 0f : Time.unscaledDeltaTime);
