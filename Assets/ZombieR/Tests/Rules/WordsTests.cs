@@ -1,4 +1,6 @@
+using System;
 using System.Linq;
+using Kit;
 using NUnit.Framework;
 using ZombieR;
 
@@ -33,5 +35,17 @@ public class WordsTests
         foreach (var field in typeof(Words).GetFields().Where(f => f.FieldType == typeof(string) && !f.IsStatic))
         foreach (var words in new[] { Words.Zh, Words.En })
             Assert.That(field.GetValue(words), Is.Not.Null.And.Not.Empty, field.Name);
+    }
+
+    [Test]
+    public void ThePauseSpeaksOfANightInTheLanguageOfThePage()
+    {
+        foreach (var words in new[] { Words.Zh, Words.En })
+        {
+            Assert.That(words.Pause.Chinese, Is.EqualTo(words.Chinese));
+            foreach (PauseChoice choice in Enum.GetValues(typeof(PauseChoice))) Assert.That(words.Pause.For(choice, false), Is.Not.Null.And.Not.Empty);
+            // The words of the kit speak of a level, and this game has nights.
+            Assert.That(words.Pause.StartAgain, Does.Not.Contain("關").And.Not.Contain("level"));
+        }
     }
 }
