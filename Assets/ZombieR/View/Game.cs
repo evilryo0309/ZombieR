@@ -24,9 +24,13 @@ namespace ZombieR
         private YardView yard;
         private Speaker speaker;
         private Camera eye;
-        private bool pressIsUsed, probed, heldMouse;
+        private readonly PauseControls pauseControls = new PauseControls();
+        /// <summary>The finger that pressed a button in the corner. It does not play until it lifts.</summary>
+        private int? onButton;
+        private bool pressIsUsed, probed, heldMouse, usesMouse;
 
-        private static View View => Hud.Fit(Screen.width, Screen.height);
+        private static View View => HudLayout.Fit(Screen.width, Screen.height, WebPage.PixelRatio);
+        private Pause Pause => stage.Pause;
 
         private void Awake()
         {
@@ -55,14 +59,19 @@ namespace ZombieR
 
         private void Update()
         {
+            // They are read while the night waits too, so a thumb that moved meanwhile does not jerk the view after it.
             var controls = ReadControls(out var press);
-            PauseWhenAsked();
-            stage.Advance(Time.unscaledDeltaTime, controls, press);
+            PauseChoice? choice = null;
+            if (MustPause()) stage.Halt();
+            else if (Pause.IsOn) choice = pauseControls.Read(Pause, PauseScreen.Lay(Pause, stage.Words.Pause, View), View);
+            stage.PauseDown = pauseControls.Down;
+            stage.Advance(Time.unscaledDeltaTime, controls, press, choice);
+            speaker.Paused = Pause.IsOn;
             if (press) speaker.PlayMusic(Sounds.Night, NightVolume);
-            HoldMouse(press);
+            HoldMouse(press, choice);
             PlaySounds();
-            yard.Draw(stage, Time.unscaledDeltaTime);
-            if (probed) WebPage.ShareState(Probe.Describe(stage));
+            yard.Draw(stage, Pause.IsOn ? 0f : Time.unscaledDeltaTime);
+            if (probed) WebPage.ShareState(Probe.Describe(stage, View));
         }
 
         private void OnPostRender() => painter.Paint(View, () => hud.Draw(painter, stage, eye, thumbs.Stick));
@@ -74,12 +83,25 @@ namespace ZombieR
             if (pointer.Began)
             {
                 stage.Touch = pointer.Touch;
-                View.ToField(pointer.At.x, pointer.At.y, out var x, out var y);
-                pressIsUsed = MuteButton.Holds(View, x, y) && !WebPage.HoldsMouse;
-                if (pressIsUsed) ToggleSound();
+                var button = WebPage.HoldsMouse ? null : ButtonAt(pointer.At);
+                pressIsUsed = button != null;
+                if (!pointer.Touch) Press(button);
             }
             press = pointer.Began && !pressIsUsed || Input.GetKeyDown(KeyCode.Space) || Input.GetKeyDown(KeyCode.Return);
-            return stage.Touch ? ReadThumbs() : ReadKeys(pointer.Held && !pressIsUsed);
+            var thumbed = ReadThumbs();
+            return stage.Touch ? thumbed : ReadKeys(pointer.Held && !pressIsUsed);
+        }
+
+        private CornerButton? ButtonAt(Vector2 at)
+        {
+            View.ToField(at.x, at.y, out var x, out var y);
+            return Corner.At(View, x, y, stage.CanPause && !Pause.IsOn);
+        }
+
+        private void Press(CornerButton? button)
+        {
+            if (button == CornerButton.Sound) ToggleSound();
+            if (button == CornerButton.Pause) stage.Halt();
         }
 
         private Controls ReadThumbs()
@@ -89,7 +111,16 @@ namespace ZombieR
             {
                 var touch = Input.GetTouch(i);
                 if (touch.phase == TouchPhase.Ended || touch.phase == TouchPhase.Canceled) continue;
-                fingers.Add(new Finger(touch.fingerId, touch.position.x, touch.position.y, touch.phase == TouchPhase.Began));
+                var began = touch.phase == TouchPhase.Began;
+                if (began)
+                {
+                    // It can have lifted between two frames, and a new finger gets its number.
+                    if (touch.fingerId == onButton) onButton = null;
+                    var button = ButtonAt(touch.position);
+                    if (button != null) onButton = touch.fingerId;
+                    Press(button);
+                }
+                if (touch.fingerId != onButton) fingers.Add(new Finger(touch.fingerId, touch.position.x, touch.position.y, began));
             }
             return thumbs.Read(fingers, Screen.width, Screen.height);
         }
@@ -107,20 +138,23 @@ namespace ZombieR
                 Input.GetKeyDown(KeyCode.R));
         }
 
-        // Esc pauses. While the page holds the mouse, the browser keeps that key to itself and only gives the mouse back,
-        // so a mouse that is lost pauses too. A page that refuses to hold the mouse has none to lose, and the night goes on.
-        private void PauseWhenAsked()
+        // While the page holds the mouse, the browser keeps Esc to itself and only gives the mouse back, so a mouse that
+        // is lost pauses too. A page that refuses to hold the mouse has none to lose, and the night goes on.
+        private bool MustPause()
         {
             var holds = WebPage.HoldsMouse;
-            if (Input.GetKeyDown(KeyCode.Escape) || heldMouse && !holds) stage.Pause();
+            var lost = heldMouse && !holds;
             heldMouse = holds;
+            return WebPage.WasLeft() || lost || PauseControls.Asked && !Pause.IsOn;
         }
 
         // Unity asks for the mouse again at every click for as long as the state is Locked, so a night that waits lets go.
-        private void HoldMouse(bool press)
+        private void HoldMouse(bool press, PauseChoice? choice)
         {
-            if (stage.Flow.Step != FlowStep.Playing || stage.Paused) Cursor.lockState = CursorLockMode.None;
-            else if (press && Input.GetMouseButtonDown(0) && !stage.Touch) Cursor.lockState = CursorLockMode.Locked;
+            if (stage.Touch) usesMouse = false;
+            else if (Input.GetMouseButtonDown(0)) usesMouse = true;
+            if (stage.Flow.Step != FlowStep.Playing || Pause.IsOn) Cursor.lockState = CursorLockMode.None;
+            else if (usesMouse && (choice != null || press && Input.GetMouseButtonDown(0))) Cursor.lockState = CursorLockMode.Locked;
         }
 
         private void ToggleSound()
