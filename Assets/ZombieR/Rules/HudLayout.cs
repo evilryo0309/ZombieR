@@ -77,9 +77,9 @@ namespace ZombieR
         /// <summary>How wide those words can be.</summary>
         public float StatusRoom => 2f * System.Math.Min(Status.X - LightsEnd, PauseBegins - Status.X) - 16f * Unit;
 
-        /// <summary>On a low screen halfway between the top row and the sight.</summary>
+        /// <summary>On a low screen it stands on the left, because the points of a hit rise over the sight.</summary>
         public Line Hour => Low
-            ? Middle((View.Top + 40f * Unit + MiddleY - Sight) / 2f, 34f)
+            ? new Line(View.Left + Width * 0.24f, (View.Top + 40f * Unit + MiddleY - Sight) / 2f, 34f * Unit)
             : Middle(View.Top + Height * 0.27f, 54f);
         /// <summary>The line that sends the player to the lamp.</summary>
         public Line Lamp => Middle(Hour.Y + (Low ? 25f : 34f) * Unit, Low ? 16f : 17f);
