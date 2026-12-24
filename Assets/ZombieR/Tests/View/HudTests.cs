@@ -73,7 +73,7 @@ public class HudTests
         var words = chinese ? Words.Zh : Words.En;
         var view = HudLayout.Fit(width, width == 390 ? 844 : width == 844 ? 390 : 900);
         var stage = Until(words, now => now.Happenings.Any(h => h.What == What.LampLit));
-        stage.Advance(Frame, default, press: false);
+        for (var i = 0; i < 60; i++) stage.Advance(Frame, default, press: false);
 
         var dark = DarkOf(stage, view);
 

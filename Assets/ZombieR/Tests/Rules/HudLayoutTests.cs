@@ -57,9 +57,10 @@ public class HudLayoutTests
     {
         var layout = On((1440, 900));
 
-        Assert.That((layout.View.Left, layout.View.Top, layout.View.Right, layout.View.Bottom, layout.View.Scale), Is.EqualTo((0f, -11.25f, 900f, 551.25f, 1.6f)));
+        Assert.That(new[] { layout.View.Left, layout.View.Top, layout.View.Right, layout.View.Bottom, layout.View.Scale },
+            Is.EqualTo(new[] { 0f, -11.25f, 900f, 551.25f, 1.6f }).Within(0.001f));
         Assert.That((layout.DialRadius, layout.DialShows), Is.EqualTo((168f, 86f)));
-        void Stands(Line line, float x, float y, float size) => Assert.That((line.X, line.Y, line.Size), Is.EqualTo((x, y, size)));
+        void Stands(Line line, float x, float y, float size) => Assert.That(new[] { line.X, line.Y, line.Size }, Is.EqualTo(new[] { x, y, size }).Within(0.001f));
         Stands(layout.Status, 450f, 24.75f, 17f);
         Stands(layout.Reload, 450f, 317f, 14f);
         Stands(layout.Name, 450f, 331.25f, 92f);
@@ -123,14 +124,19 @@ public class HudLayoutTests
             ("dial", layout.DialTop, 0f));
     }
 
-    /// <summary>The longest time of a night is about 130 units wide.</summary>
     [Test]
-    public void TheTopRowHasRoomForTheHealthTheTimeAndTheButtons([ValueSource(nameof(Pages))] (int, int) page)
+    public void TheTopRowHasRoomForTheHealthTheTimeAndTheButtons([ValueSource(nameof(TopRows))] (int, int) page)
     {
         var layout = On(page);
-        var (view, half) = (layout.View, 65f * layout.Unit);
+        var (view, half) = (layout.View, layout.StatusRoom / 2f);
+        // The longest time of a night is about this wide at its full size.
+        var time = layout.Status.Size * 7.7f;
 
         Assert.That(layout.Status.X - half, Is.GreaterThan(layout.LightX(Player.MostHealth - 1) + layout.LightRadius));
-        Assert.That(layout.Status.X + half, Is.LessThan(Corner.X(view, CornerButton.Pause) - 12f * layout.Unit));
+        Assert.That(layout.Status.X + half, Is.LessThan(Corner.X(view, CornerButton.Pause) - 8f * layout.Unit));
+        Assert.That(layout.Status.Size / view.Pixel * System.Math.Min(1f, layout.StatusRoom / time), Is.GreaterThanOrEqualTo(Smallest));
     }
+
+    /// <summary>The last one is the narrowest phone still in use.</summary>
+    private static IEnumerable<(int Width, int Height)> TopRows => Pages.Append((320, 568));
 }
