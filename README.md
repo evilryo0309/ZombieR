@@ -78,3 +78,4 @@ The rules live in assemblies that cannot reference Unity. The tests cover how ha
 ## 素材 Assets
 
 每個素材的來源和授權在 [ASSETS.md](ASSETS.md)。The source and licence of every asset is in [ASSETS.md](ASSETS.md).
+程式和自製素材用 [MIT 授權](LICENSE)。`Assets/ZombieR/Fonts` 裡的字型不是我的，用 OFL 1.1。The code and my own assets are under the [MIT licence](LICENSE). The fonts in `Assets/ZombieR/Fonts` are not mine and stay under OFL 1.1.
