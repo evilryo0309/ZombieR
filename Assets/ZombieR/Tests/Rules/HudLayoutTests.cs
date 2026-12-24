@@ -124,6 +124,18 @@ public class HudLayoutTests
             ("dial", layout.DialTop, 0f));
     }
 
+    /// <summary>The points of a hit rise from the sight, and on a low screen they need the room over it.</summary>
+    [Test]
+    public void OnALowScreenTheHourLeavesTheRoomOverTheSightToThePoints([ValueSource(nameof(Sideways))] (int, int) page)
+    {
+        var layout = On(page);
+        // Midnight, the longest one in English.
+        var half = layout.Hour.Size * 2.3f;
+
+        Assert.That(layout.Hour.X + half, Is.LessThan(layout.MiddleX - 45f * layout.Unit));
+        Assert.That(layout.Hour.X - half, Is.GreaterThan(layout.View.Left + 20f * layout.Unit));
+    }
+
     [Test]
     public void TheTopRowHasRoomForTheHealthTheTimeAndTheButtons([ValueSource(nameof(TopRows))] (int, int) page)
     {
