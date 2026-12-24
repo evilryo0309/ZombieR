@@ -163,6 +163,18 @@ export async function openPage(buildDir, { readyText, query = '', screen }) {
         const { result } = await send('Runtime.evaluate', { expression, returnByValue: true });
         return result.value;
       },
+      /** Turns the phone, or drags the window. */
+      resize: (next) => send('Emulation.setDeviceMetricsOverride', next),
+      /** Looks at another tab for a moment, which hides this page, and comes back. */
+      async leave() {
+        const other = await command('Target.createTarget', { url: 'about:blank' });
+        await command('Target.activateTarget', { targetId: other.targetId });
+        await sleep(600);
+        const { result } = await send('Runtime.evaluate', { expression: 'document.visibilityState', returnByValue: true });
+        await command('Target.closeTarget', { targetId: other.targetId });
+        await send('Page.bringToFront');
+        if (result.value !== 'hidden') throw new Error('Chrome did not hide the page behind another tab');
+      },
       /** The color of one spot on the page, as [red, green, blue]. */
       async colorAt(x, y) {
         const clip = { x: x - 0.5, y: y - 0.5, width: 1, height: 1, scale: 1 };
