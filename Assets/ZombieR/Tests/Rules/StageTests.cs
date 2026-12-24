@@ -192,21 +192,23 @@ public class StageTests
     }
 
     [Test]
-    public void APausedNightWaitsForAPress()
+    public void APausedNightHoldsEverythingUntilThePlayerGoesOn()
     {
         var stage = Playing();
         Run(stage, 1f);
+        stage.Halt();
+        string Now() => $"{stage.Night.Survived} {stage.Night.Player.Yaw} {stage.Clock} {stage.Flow.Age} {stage.Effects.Count} {stage.Digits.Share}";
+        var before = Now();
+
+        for (var i = 0; i < 300; i++) stage.Advance(Frame, new Controls(forward: 1f, turn: 0.1f, fire: true), press: true);
+
+        Assert.That(stage.Pause.Step, Is.EqualTo(PauseStep.Menu));
+        Assert.That(Now(), Is.EqualTo(before));
+
         var survived = stage.Night.Survived;
-
-        stage.Pause();
-        Run(stage, 1f, new Controls(turn: 0.1f));
-        Assert.That(stage.Paused, Is.True);
-        Assert.That(stage.Night.Survived, Is.EqualTo(survived));
-        Assert.That(stage.Night.Player.Yaw, Is.Zero);
-
-        stage.Advance(Frame, default, press: true);
+        stage.Advance(Frame, default, press: false, PauseChoice.GoOn);
         Run(stage, 1f);
-        Assert.That(stage.Paused, Is.False);
+        Assert.That(stage.Pause.IsOn, Is.False);
         Assert.That(stage.Night.Survived, Is.EqualTo(survived + 1f).Within(0.05f));
     }
 
@@ -215,23 +217,83 @@ public class StageTests
     {
         var held = new Controls(fire: true);
         var stage = Playing();
-        stage.Pause();
+        stage.Halt();
 
-        stage.Advance(Frame, held, press: true);
+        stage.Advance(Frame, held, press: true, PauseChoice.GoOn);
         Run(stage, 0.5f, held);
 
-        Assert.That(stage.Paused, Is.False);
+        Assert.That(stage.Pause.IsOn, Is.False);
         Assert.That(stage.Night.Gun.Rounds, Is.EqualTo(8));
     }
 
     [Test]
     public void OnlyANightInPlayCanPause()
     {
-        var stage = Open();
+        foreach (var stage in new[] { Open(), Lost() })
+        {
+            stage.Halt();
 
-        stage.Pause();
+            Assert.That(stage.CanPause, Is.False);
+            Assert.That(stage.Pause.IsOn, Is.False);
+        }
+    }
 
-        Assert.That(stage.Paused, Is.False);
+    [Test]
+    public void APauseDoesNotRepeatTheSoundsOfTheFrameBefore()
+    {
+        var stage = Playing();
+        Assert.That(stage.Happenings, Is.Not.Empty);
+
+        stage.Halt();
+        Run(stage, Frame);
+
+        Assert.That(stage.Happenings, Is.Empty);
+    }
+
+    [Test]
+    public void ThePauseCanStartAFreshNight()
+    {
+        var held = new Controls(fire: true);
+        var stage = JustHit(What.ZombieDown, calm: false);
+        stage.Halt();
+
+        stage.Advance(Frame, held, press: true, PauseChoice.StartAgain);
+
+        Assert.That(stage.Pause.IsOn, Is.False);
+        Assert.That(stage.Flow.Step, Is.EqualTo(FlowStep.Playing));
+        Assert.That(stage.Night.Score, Is.Zero);
+        Assert.That(stage.Night.Survived, Is.Zero);
+        Assert.That(stage.Night.Player.Yaw, Is.Zero);
+        Assert.That(stage.Happenings.Select(h => h.What), Is.EqualTo(new[] { What.HourStruck }));
+        Assert.That(stage.Effects.Select(effect => effect.What.What), Is.EqualTo(new[] { What.HourStruck }), "Something of the last night still shows");
+        Assert.That(stage.Shake, Is.Zero);
+        Run(stage, 0.5f, held);
+        Assert.That(stage.Night.Gun.Rounds, Is.EqualTo(8), "The night opened with a shot");
+    }
+
+    [Test]
+    public void ThePauseCanLeaveForTheTitleAndItsCrowd()
+    {
+        var stage = Playing(best: 5);
+        Run(stage, 7f);
+        stage.Halt();
+
+        stage.Advance(Frame, default, press: false, PauseChoice.Title);
+
+        Assert.That(stage.Pause.IsOn, Is.False);
+        Assert.That(stage.Flow.Step, Is.EqualTo(FlowStep.Title));
+        Assert.That(stage.Happenings, Is.Empty);
+        Assert.That(stage.Longest, Is.EqualTo(5), "Only a night that was played to its end counts");
+        Assert.That(stage.Night.Zombies.Count(zombie => Vector2.Distance(zombie.At, stage.Night.Player.At) < 7f), Is.GreaterThanOrEqualTo(5));
+        for (var i = 0; i < 60; i++)
+        {
+            Run(stage, 1f);
+            Assert.That(Math.Abs(stage.Night.Player.Yaw), Is.LessThan(0.35f), "The title turned away from the clock");
+        }
+
+        stage.Advance(Frame, default, press: true);
+        Assert.That(stage.Flow.Step, Is.EqualTo(FlowStep.Playing));
+        Assert.That(stage.Night.Survived, Is.LessThan(0.1f));
     }
 
     [Test]

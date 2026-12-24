@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Kit;
 
 namespace ZombieR
 {
@@ -6,10 +7,11 @@ namespace ZombieR
     public sealed class Words
     {
         public string Subtitle, Start, HowToTouch, HowToKeys;
-        public string Survived, Kills, Score, Longest, Record, Again, Paused;
+        public string Survived, Kills, Score, Longest, Record, Again;
         public string Head, Reload, LampLit, Healed;
         /// <summary>From midnight to eleven.</summary>
         public IReadOnlyList<string> Hours;
+        public PauseWords Pause;
 
         /// <summary>True when the words are Chinese and need the Chinese title font.</summary>
         public bool Chinese;
@@ -34,12 +36,13 @@ namespace ZombieR
             Longest = "最久 {0}",
             Record = "新紀錄",
             Again = "再守一夜",
-            Paused = "暫停，按一下繼續",
             Head = "爆頭",
             Reload = "換彈匣",
             LampLit = "清空了，去拿那盞燈",
             Healed = "回復一格",
             Hours = new[] { "午夜", "一點", "兩點", "三點", "四點", "五點", "六點", "七點", "八點", "九點", "十點", "十一點" },
+            // The words of the kit speak of a level, and this game has nights without end.
+            Pause = new PauseWords { Chinese = true, Paused = "暫停", GoOn = "繼續", StartAgain = "重新開始", Title = "回到標題" },
         };
 
         public static readonly Words En = new Words
@@ -54,12 +57,12 @@ namespace ZombieR
             Longest = "Longest {0}",
             Record = "New record",
             Again = "One more night",
-            Paused = "Paused. Press to go on",
             Head = "HEAD",
             Reload = "Reloading",
             LampLit = "All clear. Take the lamp",
             Healed = "One hit healed",
             Hours = new[] { "Midnight", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven" },
+            Pause = PauseWords.En,
         };
     }
 }

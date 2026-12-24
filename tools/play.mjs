@@ -1,7 +1,7 @@
 // Plays the web build in headless Chrome: with two thumbs on a 390 px phone, or as a computer player with the keys or
 // the mouse. It checks that the title explains those controls, keeps watch for a while, then stands still until the
-// night is over, and starts another. On a computer it then presses Esc, which has to stop the night until the next
-// press and give the mouse back. It fails on any console error.
+// night is over, and starts another. On a computer it then presses Esc, which has to stop the night until the player
+// chooses to go on, and give the mouse back. tools/pause.mjs tries the rest of the pause. It fails on any console error.
 //
 //   node tools/play.mjs <buildDir> [--with touch|keys|mouse] [--watch 30] [--lang en] [--size 390x844] [--scale 1]
 //                       [--near <metres>] [--calm] [--pictures <dir>] [--record <dir>]
@@ -46,8 +46,6 @@ if (!buildDir || !['touch', 'keys', 'mouse'].includes(options.with)) {
 const byTouch = options.with === 'touch';
 const [width, height] = (options.size ?? (byTouch ? '390x844' : '1440x900')).split('x').map(Number);
 const screen = { width, height, deviceScaleFactor: Number(options.scale), mobile: byTouch };
-/** Page pixels for each unit of the game's field. */
-const fieldScale = width < height ? Math.min(width / 390, height / 660) : Math.min(width / 900, height / 540);
 const page = await openPage(buildDir, { readyText: '[unity-web] ready', query: `?probe&lang=${options.lang}`, screen });
 
 const state = async () => JSON.parse((await page.evaluate('window.gameState')) ?? 'null');
@@ -197,7 +195,8 @@ async function picture(name) {
 /** Keeps watch for some seconds of the night, or until the player goes down. */
 async function keepWatch(seconds) {
   let now = await state();
-  let [last, snapped, faces] = [Date.now(), 0, 0];
+  let [last, snapped, faces, reloads] = [Date.now(), 0, 0, 0];
+  let lampLit = null;
   while (now.step === 'Playing' && now.survived < seconds) {
     const most = (TURN_SPEED * (Date.now() - last)) / 1000;
     last = Date.now();
@@ -206,6 +205,13 @@ async function keepWatch(seconds) {
     // A picture every 5 s, and one when a zombie stands right in front.
     const close = now.zombies.some(([x, y, risen]) => risen === 1 && Math.hypot(x - now.x, y - now.y) < 3.2);
     if (close && Math.abs(wanted.turn) < 0.2 && faces < 6) await picture(`close-${++faces}`);
+    // The two lines of words that stand over the yard.
+    if (now.lamp && lampLit === null) lampLit = now.survived;
+    if (lampLit !== null && now.survived - lampLit > 1.2) {
+      await picture('lamp');
+      lampLit = Infinity;
+    }
+    if (now.rounds === 0 && reloads < 2) await picture(`reload-${++reloads}`);
     if (now.survived >= 5 * (snapped + 1)) await picture(`watch-${String(++snapped * 5).padStart(3, '0')}`);
     await sleep(LOOK_EVERY_MS);
     now = await state();
@@ -216,7 +222,9 @@ async function keepWatch(seconds) {
 
 /** The first health light is on the glass, so it stays where it is whichever way the player looks. */
 async function checkTheGlass() {
-  const color = await page.colorAt(27 * fieldScale, 30 * fieldScale);
+  // The sound button is 30 units from the top.
+  const unit = (await state()).buttons.Sound[1] / 30;
+  const color = await page.colorAt(27 * unit, 30 * unit);
   const [red, green, blue] = color;
   if (red < 230 || green < 220 || blue < 200) throw new Error(`The health light is not in its corner. That spot is ${color}`);
 }
@@ -226,9 +234,10 @@ async function untilMouseIsHeld(otherwise) {
     if (Date.now() > deadline) throw new Error(otherwise);
 }
 
-/** The mouse goes to the button, clicks it, and comes back, as a hand would move it. */
-async function clickSoundButton() {
-  const button = { x: width - 30 * fieldScale, y: 30 * fieldScale };
+/** The mouse goes to a button, clicks it, and comes back, as a hand would move it. */
+async function click(name) {
+  const [x, y] = (await state()).buttons[name];
+  const button = { x, y };
   const mouse = (type, at, more = {}) => page.send('Input.dispatchMouseEvent', { type, ...at, ...more });
   await mouse('mouseMoved', button);
   await mouse('mousePressed', button, { button: 'left', clickCount: 1 });
@@ -238,8 +247,8 @@ async function clickSoundButton() {
 }
 
 /**
- * Esc stops the night and gives the mouse back. The sound button can be clicked then. The next press goes on with the
- * night and takes the mouse again, and a press that comes too soon for Chrome goes on without it.
+ * Esc stops the night and gives the mouse back. The sound button can be clicked then. Go on takes the mouse again, and
+ * when it comes too soon for Chrome the night goes on without it.
  */
 async function checkThePause() {
   const byMouse = options.with === 'mouse';
@@ -257,22 +266,23 @@ async function checkThePause() {
   await picture('paused');
   if (byMouse) {
     if (await holdsMouse()) throw new Error('Esc did not give the mouse back');
-    await clickSoundButton();
+    await click('Sound');
     await stillWaits('A click on the sound button went on with the night');
     if (await holdsMouse()) throw new Error('A click on the sound button took the mouse');
   }
 
-  await hands.tap();
+  const goOn = byMouse ? () => click('GoOn') : hands.tap;
+  await goOn();
   const onwards = (now) => !now.paused && now.survived > survived;
-  await until('a press to go on with the night', onwards, 3000);
-  say(`Esc paused the night at ${survived} s, and a press went on`);
+  await until('the player to go on with the night', onwards, 3000);
+  say(`Esc paused the night at ${survived} s, and the player went on`);
   if (!byMouse) return;
-  await untilMouseIsHeld('The press went on with the night, but the page did not take the mouse again');
+  await untilMouseIsHeld('The player went on with the night, but the page did not take the mouse again');
 
   await pressEscape();
   await until('Esc to pause the night again', (now) => now.paused, 3000);
   await picture('paused-again');
-  await hands.tap();
+  await goOn();
   await until('a press right after Esc to go on with the night', onwards, 3000);
   await sleep(CHROME_REFUSES_MS);
   if (page.errors.length) throw new Error('A press right after Esc put an error on the page');

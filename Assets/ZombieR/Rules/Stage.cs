@@ -5,7 +5,7 @@ using Kit;
 
 namespace ZombieR
 {
-    /// <summary>A whole visit: the title, one night after another, the record, and what recent hits still show.</summary>
+    /// <summary>A whole visit: the title, one night after another, the pause, the record, and what recent hits still show.</summary>
     public sealed class Stage
     {
         /// <summary>About the year of the first version. The first night opens with it on the dial, and it rolls to zero.</summary>
@@ -41,7 +41,7 @@ namespace ZombieR
         /// <summary>True when the night that just ended is the longest.</summary>
         public bool IsRecord => seconds.IsRecord;
 
-        /// <summary>Seconds since the page opened. It never stops for a hit.</summary>
+        /// <summary>Seconds since the page opened, without the pauses. It never stops for a hit.</summary>
         public float Clock { get; private set; }
 
         /// <summary>True for a player who uses fingers, false for one with keys and a mouse.</summary>
@@ -49,7 +49,10 @@ namespace ZombieR
         /// <summary>The lines that explain the controls this player has.</summary>
         public string HowTo => Touch ? Words.HowToTouch : Words.HowToKeys;
         public bool Muted { get; set; }
-        public bool Paused { get; private set; }
+        public Pause Pause { get; } = new Pause();
+        /// <summary>The button of the pause screen that a finger is on.</summary>
+        public PauseChoice? PauseDown { get; set; }
+        public bool CanPause => Flow.Step == FlowStep.Playing;
 
         /// <summary>What happened during the last <see cref="Advance"/>.</summary>
         public IReadOnlyList<Happening> Happenings => happenings;
@@ -72,25 +75,26 @@ namespace ZombieR
             Calm = calm;
             dice = new Dice(seed);
             seconds = new ScoreBoard(best);
-            Night = new Night(Yard.Clock, dice, _ => Hours.Title);
-            PlayNight(CrowdGathersFor, default);
-            happenings.Clear();
+            OpenTitle();
         }
 
-        /// <summary>Stops the night until the next press.</summary>
-        public void Pause() => Paused = Flow.Step == FlowStep.Playing;
-
-        public void Advance(float dt, Controls controls, bool press)
+        /// <summary>Opens the pause screen, when there is a night to hold still.</summary>
+        public void Halt()
         {
-            dt = Math.Min(dt, LongestFrame);
+            if (CanPause) Pause.Open();
+        }
+
+        /// <param name="choice">What the player chose on the pause screen in this frame.</param>
+        public void Advance(float dt, Controls controls, bool press, PauseChoice? choice = null)
+        {
             happenings.Clear();
-            Clock += dt;
-            if (press && Paused)
+            if (Pause.IsOn)
             {
-                Paused = false;
-                pressIsHeld = true;
+                Resume(choice);
+                return;
             }
-            if (Paused) return;
+            dt = Math.Min(dt, LongestFrame);
+            Clock += dt;
             sinceShock += dt;
             effects.Tick(dt);
             Digits.Tick(dt);
@@ -100,7 +104,7 @@ namespace ZombieR
 
             PlayNight(hitStop.Pass(dt), Flow.Step == FlowStep.Title ? Sway(dt) : pressIsHeld ? controls.WithoutFire : controls);
 
-            foreach (var happening in happenings) Answer(happening);
+            Answer();
             if (Flow.Step != FlowStep.Title) Digits.Show(Night.Score);
         }
 
@@ -125,6 +129,36 @@ namespace ZombieR
         private Controls Sway(float dt) =>
             new Controls(turn: TitleSway * (float)(Math.Sin(Clock * TitleSwaySpeed) - Math.Sin((Clock - dt) * TitleSwaySpeed)));
 
+        private void Resume(PauseChoice? choice)
+        {
+            if (!(choice is PauseChoice chosen) || !Pause.Take(chosen)) return;
+            if (chosen == PauseChoice.GoOn)
+            {
+                pressIsHeld = true;
+                return;
+            }
+            effects.Clear();
+            sinceShock = ShakeFor;
+            if (chosen == PauseChoice.StartAgain)
+            {
+                Flow.Restart();
+                StartNight();
+                Answer();
+            }
+            else
+            {
+                Flow.Leave();
+                OpenTitle();
+            }
+        }
+
+        private void OpenTitle()
+        {
+            Night = new Night(Yard.Clock, dice, _ => Hours.Title);
+            PlayNight(CrowdGathersFor, new Controls(turn: TitleSway * (float)Math.Sin(Clock * TitleSwaySpeed)));
+            happenings.Clear();
+        }
+
         private void StartNight()
         {
             Night = new Night(Yard.Clock, dice, Hours.Wave);
@@ -138,6 +172,11 @@ namespace ZombieR
             Night.Step(0f, controls, happenings);
             var parts = (int)Math.Ceiling(dt / LongestStep);
             for (var i = 0; i < parts; i++) Night.Step(dt / parts, controls.Onwards, happenings);
+        }
+
+        private void Answer()
+        {
+            foreach (var happening in happenings) Answer(happening);
         }
 
         private void Answer(in Happening happening)
